@@ -1,0 +1,77 @@
+.footer { position: relative; overflow: hidden; padding-top: clamp(4.5rem, 9vw, 8rem); }
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr);
+  gap: clamp(3rem, 7vw, 8rem);
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--rule-dark);
+}
+.newsTitle { font-size: var(--step-3); color: var(--champagne); max-width: 16ch; }
+.form { position: relative; margin-top: 2rem; display: grid; grid-template-columns: 1fr 52px; border-bottom: 1px solid var(--on-dark-2); max-width: 30rem; }
+.form input { background: none; border: 0; outline: 0; height: 52px; color: var(--champagne); font-size: 1rem; caret-color: var(--amber); }
+.form input::placeholder { color: var(--on-dark-2); }
+.form button { display: grid; place-items: center; color: var(--champagne); }
+.form button svg { width: 22px; height: 22px; transition: transform 0.4s var(--ease); }
+.form button:hover svg { transform: translateX(4px); }
+.form:focus-within { border-color: var(--amber); }
+.err { grid-column: 1 / -1; position: absolute; top: calc(100% + 0.5rem); font-size: 0.85rem; color: #f0a39b; }
+.done { padding: 0.9rem 0; color: var(--champagne); }
+
+.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+.colTitle { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--on-dark-2); margin-bottom: 1.1rem; }
+.cols li { padding: 0.3rem 0; font-size: 0.95rem; }
+.cols a { color: var(--champagne); }
+.hours li { display: grid; gap: 0.1rem; color: var(--champagne); }
+.hours li span:first-child { color: var(--on-dark-2); font-size: 0.85rem; }
+.note { margin-top: 0.5rem; font-size: 0.82rem; color: var(--on-dark-2) !important; line-height: 1.45; }
+
+.contact {
+  display: flex; flex-wrap: wrap; gap: 1rem 2.5rem;
+  padding-block: 1.75rem;
+  font-size: 0.92rem;
+  color: var(--on-dark-2);
+}
+.contact a { display: inline-flex; align-items: center; gap: 0.6rem; transition: color 0.3s; }
+.contact a:hover { color: var(--champagne); }
+.addr { margin-right: auto; }
+.ic { width: 18px; height: 18px; flex: none; color: var(--amber); }
+
+/* the wordmark set over the mall at night */
+.mark { position: relative; height: clamp(16rem, 34vw, 34rem); display: grid; align-items: end; }
+.markImg { position: absolute; inset: 0; }
+.markImg :global([data-photo]) { border-radius: 0; }
+.markImg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--ink) 0%, rgba(11, 15, 26, 0.35) 35%, rgba(11, 15, 26, 0.55) 75%, var(--ink) 100%); }
+.giant {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 17.5vw, 19rem);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: var(--champagne);
+  text-align: center;
+  white-space: nowrap;
+  transform: translateY(0.12em);
+}
+
+.base {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
+  padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule-dark);
+  font-size: 0.82rem;
+  color: var(--on-dark-2);
+}
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-right: auto; }
+.baseMark { width: 26px; height: 18px; color: var(--amber); }
+.social, .legal { display: flex; gap: 1.4rem; }
+
+@media (max-width: 960px) {
+  .top { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
+}
+@media (max-width: 640px) {
+  .addr { margin-right: 0; flex-basis: 100%; }
+  .contact { flex-direction: column; gap: 1rem; }
+  .base { flex-direction: column; align-items: flex-start; padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}

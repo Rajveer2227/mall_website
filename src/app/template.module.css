@@ -1,0 +1,32 @@
+.page {
+  animation: page-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* a fine amber line that sweeps across under the navbar as the new page arrives */
+.sweep {
+  position: fixed;
+  left: 0; right: 0;
+  top: var(--nav-h);
+  height: 2px;
+  z-index: 59;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(242, 166, 90, 0), var(--amber) 40%, #ffd9a8 60%, rgba(242, 166, 90, 0));
+  transform-origin: left;
+  animation: page-sweep 0.7s cubic-bezier(0.65, 0, 0.2, 1) both;
+}
+@keyframes page-sweep {
+  0% { clip-path: inset(0 100% 0 0); opacity: 1; }
+  55% { clip-path: inset(0 0 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@media (max-width: 1080px) {
+  .sweep { top: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page, .sweep { animation: none; }
+  .sweep { display: none; }
+}

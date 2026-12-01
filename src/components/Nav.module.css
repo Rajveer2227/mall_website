@@ -1,0 +1,393 @@
+/* ───────── Header shell: a white shopfront fascia ───────── */
+/* Sticky with a negative top: the header rides with the page until the 36px strip has scrolled
+   off, then the bar locks to the top. The browser's compositor does it, so it is perfectly smooth
+   in both directions. The negative bottom margin lets the page start underneath it, exactly as a
+   fixed header would. */
+.header {
+  position: sticky;
+  top: -36px;
+  margin-bottom: calc(-1 * var(--nav-h));
+  z-index: 60;
+  color: var(--ink);
+  /* its own compositor layer, so scrolling only moves pixels and never repaints the header */
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* utility strip */
+.strip {
+  height: 36px;
+  background: var(--porcelain);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+.stripIn { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.util { display: flex; align-items: center; gap: 1.6rem; }
+.util { gap: 0.35rem; }
+/* strip links: on hover a soft pill fades in, the icon sits in a gold disc, and a fine gold
+   line grows out from the centre. Only colours and opacity change, so the text stays sharp. */
+.utilLink {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  height: 28px;
+  padding: 0 0.75rem 0 0.3rem;
+  border-radius: 999px;
+  color: var(--text-2);
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+.utilLink::after {
+  content: "";
+  position: absolute; left: 50%; right: 50%; bottom: -2px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(184, 137, 79, 0), #b8894f, rgba(184, 137, 79, 0));
+  opacity: 0;
+  transition: left 0.45s cubic-bezier(0.65, 0, 0.2, 1), right 0.45s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.3s ease;
+}
+.uiWrap {
+  display: grid; place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  color: var(--bronze);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+.utilLink:hover, .utilLink:focus-visible { color: var(--ink); background: rgba(184, 137, 79, 0.09); }
+.utilLink:hover::after, .utilLink:focus-visible::after { left: 14%; right: 14%; opacity: 1; }
+.utilLink:hover .uiWrap, .utilLink:focus-visible .uiWrap { background: #b8894f; color: var(--white); }
+.ui { width: 13px; height: 13px; }
+.lang { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; padding-left: 1.6rem; border-left: 1px solid var(--rule); }
+
+/* main bar */
+.bar {
+  position: relative;
+  z-index: 2;
+  height: 72px;
+  background: var(--white);
+  border-bottom: 1px solid var(--rule);
+}
+/* The shadow under the bar is a pre-drawn gradient whose opacity fades (GPU-only). Animating a
+   real blurred box-shadow across the full-width bar forced a repaint on every frame right where the
+   strip slides back in, which is what made scrolling up stutter. */
+.bar::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 100%;
+  height: 18px;
+  background: linear-gradient(180deg, rgba(11, 15, 26, 0.09), rgba(11, 15, 26, 0));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.header[data-compact="true"] .bar::after { opacity: 1; }
+.barIn {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  /* the logo gets more room than the gaps between items, so it reads as its own thing */
+  gap: clamp(2rem, 4.2vw - 14px, 4.5rem);
+}
+
+.logo { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--ink); }
+.mark { width: 34px; height: 24px; color: var(--bronze); flex: none; }
+.word { font-family: var(--font-display); font-size: 1.62rem; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+
+.main { position: relative; justify-self: center; height: 100%; }
+/* one underline that glides between items. Its real left/width animate (whole pixels), not a
+   scaled 1px line: scaling blurred the edges while it moved */
+.glide {
+  position: absolute; left: 0; bottom: -1px;
+  width: 0; height: 2px;
+  background: var(--ink);
+  opacity: 0;
+  transition:
+    left 0.55s cubic-bezier(0.65, 0, 0.2, 1),
+    width 0.55s cubic-bezier(0.65, 0, 0.2, 1),
+    opacity 0.35s ease,
+    background-color 0.4s ease;
+  pointer-events: none;
+}
+.glide[data-on="true"] { opacity: 1; }
+.glide[data-accent="true"] { background: var(--amber); }
+.items { display: flex; height: 100%; align-items: stretch; gap: clamp(0.9rem, 1.6vw, 1.9rem); }
+.items > li { display: flex; }
+.item {
+  position: relative;
+  display: flex;
+  height: 100%;
+  cursor: pointer;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: color 0.35s ease;
+}
+/* while browsing the menu, the other items step back. Colour only: fading text with opacity
+   moves it onto its own layer mid-transition, which is what made the labels go soft */
+.items[data-hovering="true"] .item:not([data-current="true"]) { color: rgba(11, 15, 26, 0.42); }
+/* a small caret tells first-time visitors these items open a menu */
+.caret {
+  width: 11px; height: 11px;
+  margin-left: 0.4rem;
+  flex: none;
+  color: var(--text-3);
+  transition: transform 0.45s var(--ease), color 0.3s ease;
+}
+.item[aria-expanded="true"] .caret { transform: rotate(180deg); color: var(--bronze); }
+.actions { display: flex; align-items: center; gap: 0.75rem; justify-self: end; }
+.icon { width: 20px; height: 20px; flex: none; }
+.searchBtn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  height: 44px; width: 214px; padding: 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--porcelain);
+  color: var(--text-2);
+  font-size: 0.84rem;
+  text-align: left;
+  transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.4s ease;
+}
+.searchBtn:hover { border-color: rgba(184, 137, 79, 0.55); background: var(--white); color: var(--ink); box-shadow: 0 8px 22px -14px rgba(11, 15, 26, 0.35); }
+.searchText { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; overflow: hidden; white-space: nowrap; }
+.searchWord { flex: none; }
+/* the hint cycles through real outlets so visitors see what they can search for */
+.searchHint { color: var(--bronze); overflow: hidden; text-overflow: ellipsis; }
+.cta { min-height: 44px; }
+.burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--ink); }
+
+/* ───────── Mega panel ─────────
+   The shell animates its height to the shown menu's height. Every menu stays mounted inside it,
+   so opening, closing and switching are crossfades and morphs, never mount/unmount jumps. */
+.mega {
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  z-index: 1;
+  height: 0;
+  overflow: hidden;
+  background: var(--white);
+  border-bottom: 1px solid transparent;
+  box-shadow: 0 30px 60px -30px rgba(11, 15, 26, 0);
+  transition:
+    height 0.6s cubic-bezier(0.65, 0, 0.2, 1),
+    box-shadow 0.6s ease,
+    border-color 0.4s ease;
+}
+.mega::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M0 22 22 0 44 22 22 44Z' fill='none' stroke='%23b8894f' stroke-opacity='.22' stroke-width='.8'/%3E%3Ccircle cx='22' cy='0' r='1.1' fill='%23b8894f' fill-opacity='.3'/%3E%3Ccircle cx='0' cy='22' r='1.1' fill='%23b8894f' fill-opacity='.3'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #fffdf9, #fbf7f0);
+  -webkit-mask-image: linear-gradient(90deg, transparent 18%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 18%, rgba(0, 0, 0, 0.55) 55%, #000 100%);
+}
+/* a fine gold line where the panel meets the bar */
+.mega::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 137, 79, 0.55) 30%, rgba(184, 137, 79, 0.55) 70%, transparent);
+  pointer-events: none;
+}
+.mega[data-open="true"] { border-bottom-color: var(--rule); box-shadow: 0 34px 70px -34px rgba(11, 15, 26, 0.38); }
+/* Panels and their contents reveal with opacity only: moving text mid-fade
+   (translate) re-rasterises it and reads as a brief blur. */
+.panel {
+  position: absolute; top: 0; left: 0; right: 0;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.3s;
+}
+.panel[data-live="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.4s ease 0.06s, visibility 0s;
+}
+
+/* compact layout: link columns on the left, a slim spotlight card on the right */
+.megaIn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  column-gap: clamp(1.5rem, 3vw, 3.25rem);
+  padding-top: 1.6rem;
+  padding-bottom: 1.5rem;
+}
+/* intro: the section's name, one line, and the way into its page (where the eye starts) */
+.intro {
+  flex: 0 0 220px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.6rem;
+}
+.introTitle { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--ink); }
+.introText { font-size: 0.88rem; line-height: 1.5; color: var(--text-2); }
+.introBtn { margin-top: 0.4rem; min-height: 42px; padding: 0 1.05rem; font-size: 0.74rem; white-space: normal; text-align: left; }
+.col { flex: 0 1 auto; min-width: 150px; }
+
+/* long lists (brands) run in two short columns instead of one tall one */
+.col ul:has(> li:nth-child(9)) { columns: 2; column-gap: 2rem; }
+.col li { break-inside: avoid; }
+
+.intro, .col, .side { opacity: 0; transition: opacity 0.2s ease; }
+.panel[data-live="true"] .intro, .panel[data-live="true"] .col, .panel[data-live="true"] .side {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  transition-delay: calc(0.1s + var(--i, 0) * 0.05s);
+}
+.col:not(:first-child) { border-left: 1px solid rgba(184, 137, 79, 0.28); padding-left: clamp(1.25rem, 2.2vw, 2.5rem); }
+
+.colTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  white-space: nowrap;
+}
+.colTitle::before, .colTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  min-width: 14px;
+  background: linear-gradient(90deg, rgba(184, 137, 79, 0), rgba(184, 137, 79, 0.6));
+}
+.colTitle::after { background: linear-gradient(90deg, rgba(184, 137, 79, 0.6), rgba(184, 137, 79, 0)); }
+.megaLink {
+  display: inline-block;
+  padding: 0.18rem 0;
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.2rem) / 0 1px no-repeat;
+  transition: color 0.3s ease, background-size 0.45s var(--ease);
+}
+.megaLink:hover, .megaLink:focus-visible { color: var(--bronze); background-size: 100% 1px; }
+
+.side { margin-left: auto; flex: 0 1 380px; min-width: 300px; display: grid; gap: 1.1rem; align-content: start; }
+.spot {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 0.35rem 1.1rem;
+  align-items: start;
+  color: var(--ink);
+}
+.spotImg { grid-row: 1 / span 2; overflow: hidden; }
+.spotImg :global([data-photo]) { animation: spotIn 0.5s ease; }
+@keyframes spotIn { from { opacity: 0; } }
+.spotImg img { transition: transform 1.2s var(--ease); }
+.spot:hover .spotImg img { transform: scale(1.04); }
+.spotTitle { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.1; align-self: end; }
+.spotText { font-size: 0.86rem; line-height: 1.5; color: var(--text-2); align-self: start; }
+
+.all {
+  justify-self: stretch;
+  min-height: 44px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.allIcon { width: 16px; height: 16px; transition: transform 0.4s var(--ease); }
+
+/* The dimmed layer behind open menus. When closed it is removed from rendering entirely
+   (visibility hidden): a full-screen backdrop blur left at opacity 0 still re-blurs the whole
+   page on every scroll frame, which is what made scrolling hitch. */
+.scrim {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(11, 15, 26, 0.32);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+.scrim[data-open="true"] {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  transition: opacity 0.6s ease 0.05s, visibility 0s;
+}
+
+/* ───────── Mobile sheet ───────── */
+.sheet {
+  position: fixed; inset: 0; z-index: 80;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: var(--white);
+  color: var(--ink);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition: clip-path 0.6s var(--ease-io), visibility 0s linear 0.6s;
+}
+.sheet[data-open="true"] { clip-path: inset(0); visibility: visible; transition: clip-path 0.7s var(--ease-io), visibility 0s; }
+.sheetTop { display: flex; align-items: center; justify-content: space-between; height: 64px; padding-inline: var(--gutter); border-bottom: 1px solid var(--rule); }
+.sheetTop .burger { display: inline-flex; }
+.sheetBody { overflow-y: auto; padding: 1.25rem var(--gutter) 2rem; overscroll-behavior: contain; }
+.sheetSearch {
+  display: flex; align-items: center; gap: 0.7rem; width: 100%;
+  height: 50px; padding: 0 1rem; margin-bottom: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px; color: var(--text-2); font-size: 0.95rem;
+}
+.acc { border-top: 1px solid var(--rule); }
+.accItem {
+  border-bottom: 1px solid var(--rule);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
+}
+.sheet[data-open="true"] .accItem { opacity: 1; transform: none; transition-delay: calc(0.18s + var(--i) * 0.04s); }
+.accHead {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  min-height: 60px;
+  font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; text-align: left;
+}
+.accIcon { width: 20px; height: 20px; transition: transform 0.45s var(--ease); color: var(--text-3); }
+.accItem[data-open="true"] .accIcon { transform: rotate(180deg); }
+.accBody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease); }
+.accItem[data-open="true"] .accBody { grid-template-rows: 1fr; }
+.accBody > div { overflow: hidden; }
+.accAll { display: inline-block; margin: 0.2rem 0 1rem; font-weight: 500; color: var(--bronze); }
+.accCol { padding-bottom: 1.1rem; }
+.accCol li a { display: block; padding: 0.45rem 0; font-size: 1rem; color: var(--text-2); }
+.sheetStatus { margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-2); }
+.sheetBar {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.sheetBar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; height: 68px; font-size: 0.78rem; font-weight: 500; }
+.sheetBar a + a { border-left: 1px solid var(--rule); }
+
+/* ───────── Responsive ───────── */
+@media (max-width: 1560px) {
+  .searchText { display: none; }
+  .searchBtn { width: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 1439px) {
+  .actions .cta { display: none; }
+}
+/* small laptops: slightly tighter labels so nine items still sit comfortably */
+@media (max-width: 1240px) {
+  .items { gap: 0.85rem; }
+  .item { font-size: 0.7rem; letter-spacing: 0.06em; }
+  .caret { margin-left: 0.25rem; }
+}
+@media (max-width: 1080px) {
+  .header { top: 0; }
+  .strip, .main, .mega, .scrim { display: none; }
+  .bar { height: 64px; }
+  .barIn { grid-template-columns: 1fr auto; }
+  .searchBtn { border: 0; }
+  .burger { display: inline-flex; }
+  .word { font-size: 1.4rem; }
+}
+
+/* narrower laptops: the intro already holds the way in, so the image card steps aside */
+@media (max-width: 1360px) { .side { display: none; } }

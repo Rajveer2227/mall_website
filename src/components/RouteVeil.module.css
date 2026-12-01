@@ -1,0 +1,20 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 55; /* above the page, below the navbar (60), so the bar never flickers */
+  background: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.veil[data-phase="in"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+.veil[data-phase="out"] {
+  opacity: 0;
+  visibility: visible;
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s;
+}

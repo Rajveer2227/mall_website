@@ -1,0 +1,83 @@
+.wrap {
+  --bc-ink: var(--ink);
+  --bc-soft: var(--text-2);
+  --bc-faint: var(--text-3);
+  --bc-line: rgba(184, 137, 79, 0.28);
+  --bc-fill: rgba(255, 255, 255, 0.65);
+  --bc-hover: rgba(184, 137, 79, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.wrap[data-dark="true"] {
+  --bc-ink: var(--champagne);
+  --bc-soft: var(--on-dark-2);
+  --bc-faint: rgba(169, 174, 196, 0.6);
+  --bc-line: rgba(232, 220, 196, 0.2);
+  --bc-fill: rgba(255, 255, 255, 0.04);
+  --bc-hover: rgba(232, 220, 196, 0.08);
+}
+
+/* back: a round button whose arrow slips left on hover */
+.back {
+  flex: none;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--bc-line);
+  background: var(--bc-fill);
+  color: var(--bc-ink);
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+.back:hover, .back:focus-visible { border-color: #b8894f; background: var(--bc-hover); }
+.backIcon { width: 16px; height: 16px; transform: rotate(180deg); transition: translate 0.4s var(--ease); }
+.back:hover .backIcon { translate: -2px 0; }
+
+/* the trail */
+.pill {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.3rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--bc-line);
+  background: var(--bc-fill);
+  backdrop-filter: none;
+}
+.list { display: flex; align-items: center; min-width: 0; overflow: hidden; }
+.item { display: inline-flex; align-items: center; min-width: 0; }
+.sep { width: 12px; height: 12px; flex: none; margin: 0 0.15rem; color: var(--bc-faint); transform: rotate(-90deg); }
+.link, .current {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.link { color: var(--bc-soft); transition: color 0.3s ease, background-color 0.3s ease; }
+.link:hover, .link:focus-visible { color: var(--bc-ink); background: var(--bc-hover); }
+.mark { width: 20px; height: 14px; color: #b8894f; flex: none; }
+.current {
+  color: var(--bc-ink);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+/* a small amber light marks where you are */
+.current::before {
+  content: "";
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  flex: none;
+}
+
+@media (max-width: 520px) {
+  .link span { display: none; }   /* Home becomes just the mark on phones */
+  .item:not(:first-child):not(:last-child) .link span { display: inline; }
+  .back { width: 34px; height: 34px; }
+}

@@ -1,0 +1,15 @@
+.hero { padding-top: calc(var(--nav-h) + clamp(1.5rem, 3vw, 2.5rem)); }
+.text { display: grid; gap: 1.25rem; padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.crumbs { display: flex; gap: 0.6rem; font-size: 0.85rem; color: var(--text-2); }
+.crumbs [aria-current] { color: var(--ink); }
+:global(.dark) .crumbs { color: var(--on-dark-2); }
+:global(.dark) .crumbs [aria-current] { color: var(--champagne); }
+.title { font-size: var(--step-5); line-height: 0.95; letter-spacing: -0.02em; margin-top: clamp(1rem, 3vw, 2.5rem); max-width: 16ch; }
+.lede { font-size: var(--step-1); line-height: 1.5; color: var(--text-2); max-width: 40rem; }
+:global(.dark) .lede { color: var(--on-dark-2); }
+.img { height: min(64vh, 640px); overflow: hidden; }
+.img :global([data-photo]) { border-radius: 0; }
+.imgIn { height: 116%; margin-top: -8%; }
+.imgIn :global([data-photo]) img { object-position: var(--pos, 50% 50%); }
+.imgFixed { height: 100%; margin-top: 0; }
+@media (max-width: 700px) { .img { height: 46vh; } }

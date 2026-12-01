@@ -1,0 +1,53 @@
+.look { position: relative; background: var(--stone); overflow: clip; }
+/* the strip stays in view while the (tall) section scrolls past; no DOM re-parenting */
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.track {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  height: 100vh;
+  height: 100svh;
+  padding: calc(72px + 2.25rem) var(--gutter) 1.5rem;
+  width: max-content;
+  will-change: transform;
+}
+.intro { width: min(30rem, 34vw); flex: none; display: grid; gap: 1.5rem; align-content: center; justify-items: start; padding-right: 2rem; }
+.title { font-size: var(--step-4); }
+.lede { font-size: var(--step-1); color: var(--text-2); line-height: 1.5; }
+/* cards fill the screen height (photo + caption), so no empty band is left below them */
+.item { flex: none; display: grid; gap: 0.9rem; height: min(calc(100svh - 72px - 5.25rem), 820px); grid-template-rows: 1fr auto; }
+.item .img { height: 100%; overflow: hidden; }
+.item :global([data-photo]) { height: 100%; width: auto; }
+.item img { transition: transform 1.4s var(--ease); }
+.item:hover img { transform: scale(1.04); }
+.cap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.capTitle { font-family: var(--font-display); font-size: 1.35rem; }
+.cap { align-items: center; }
+/* the shop as a filled pill: ink at rest, bronze when the card is hovered */
+.capShop {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: var(--ink); color: var(--porcelain);
+  font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em;
+  transition: background-color 0.35s ease;
+}
+.item:hover .capShop, .item:focus-visible .capShop { background: var(--bronze); }
+.capShop svg { width: 14px; height: 14px; transition: transform 0.4s var(--ease); }
+.item:hover .capShop svg { transform: translateX(3px); }
+
+@media (max-width: 899px) {
+  .stage { position: static; height: auto; overflow: visible; }
+  .track {
+    height: auto; width: auto;
+    padding: clamp(4.5rem, 12vw, 7rem) var(--gutter);
+    overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    align-items: stretch;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .intro { width: 78vw; padding-right: 0; }
+  .item { height: auto; width: 74vw; scroll-snap-align: start; }
+  .item :global([data-photo]) { width: 100%; height: auto; }
+}
