@@ -85,8 +85,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RouteVeil />
         <SmoothScroll />
         <Reveals />
-        <Analytics />
-        <SpeedInsights />
+        {/* these only work on Vercel; elsewhere (e.g. Hostinger) they 404 and log errors */}
+        {process.env.VERCEL && <Analytics />}
+        {process.env.VERCEL && <SpeedInsights />}
       </body>
     </html>
   );

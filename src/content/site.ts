@@ -8,7 +8,8 @@ export const site = {
   tagline: "Kolhapur's landmark for fashion, food and fun",
   description:
     "Kronic City is Kolhapur's landmark mall on the edge of Rankala Lake: 200+ brands across six floors, rooftop dining, a luxury wing, PVR INOX and Kronic City Hotel.",
-  url: "https://kroniccity.vercel.app",
+  // set NEXT_PUBLIC_SITE_URL in the host's environment when a real domain is connected
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://artful-forestgreen-porcupine-83.hostingersite.com").replace(/\/$/, ""),
   locale: "en_IN",
   timeZone: "Asia/Kolkata",
   phone: "+91 231 266 0000",

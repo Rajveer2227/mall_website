@@ -3,6 +3,7 @@ import { type Outlet, outlets, hoursOf, waOf, emailOf, categories } from "@/cont
 import { expand, to12 } from "@/lib/hours";
 import { site } from "@/content/site";
 import Gallery from "./Gallery";
+import { hasPhoto } from "../Photo";
 import Breadcrumbs from "../Breadcrumbs";
 import FloorMap from "./FloorMap";
 import ShareButton from "./ShareButton";
@@ -16,7 +17,9 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const floorName = (f: string) => (f === "G" ? "Ground floor" : `Level ${f.slice(1)}`);
 
 export default function OutletPage({ o }: { o: Outlet }) {
-  const photos = [1, 2, 3, 4, 5].map((n) => `${o.slug}_${n}`);
+  // real photos first (shot 4, the portrait cover, leads), then any still to come
+  const shotNames = [4, 1, 2, 3, 5].map((n) => `${o.slug}_${n}`);
+  const photos = [...shotNames.filter(hasPhoto), ...[1, 2, 3, 4, 5].map((n) => `${o.slug}_${n}`).filter((n) => !hasPhoto(n))];
   const week = expand(hoursOf(o)).sort((a, b) => ((a.day + 6) % 7) - ((b.day + 6) % 7));
   const tel = `tel:${o.phone.replace(/\s/g, "")}`;
   const wa = `https://wa.me/${waOf(o).replace(/\D/g, "")}?text=${encodeURIComponent(`Hi ${o.name} at Kronic City, I'd like to ask…`)}`;
